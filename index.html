@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#111014">
+    <meta name="description" content="Ein Partyspiel für gute Geschichten und lange Abende.">
+    <title>Wahrheit oder Trinken</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar" aria-label="Wahrheit oder Trinken">
+        <a class="brand" href="#" aria-label="Zur Startseite" data-action="home">
+          <span class="brand-mark" aria-hidden="true">W<span>·</span>T</span>
+          <span class="brand-name">DER ABEND<br>GEHÖRT EUCH</span>
+        </a>
+        <span class="topbar-status"><span class="status-dot"></span> PARTY MODUS</span>
+      </header>
+
+      <section class="screen screen--active" id="home-screen" aria-labelledby="game-title">
+        <div class="hero">
+          <div class="hero-orbit hero-orbit--one" aria-hidden="true"></div>
+          <div class="hero-orbit hero-orbit--two" aria-hidden="true"></div>
+          <div class="hero-art" aria-hidden="true">
+            <span class="spark spark--one">✳</span>
+            <span class="spark spark--two">✦</span>
+            <span class="spark spark--three">✧</span>
+            <div class="glass glass--back"><span></span></div>
+            <div class="glass glass--front"><span></span></div>
+          </div>
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> DAS SPIEL FÜR EURE RUNDE</p>
+            <h1 id="game-title">Wahrheit<br>oder <span>Trinken</span><span class="title-period">.</span></h1>
+            <p class="intro">Gute Fragen. Ehrliche Antworten.<br>Oder ihr wisst, was zu tun ist.</p>
+          </div>
+        </div>
+
+        <div class="home-actions">
+          <button class="button button--primary" type="button" data-action="start">
+            <span>Spiel starten</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>
+          </button>
+          <p class="footnote"><span aria-hidden="true">✦</span> Am besten zusammen, immer freiwillig.</p>
+        </div>
+      </section>
+
+      <section class="screen screen--secondary" id="setup-screen" aria-labelledby="setup-title" hidden>
+        <div class="setup-content">
+          <span class="setup-icon" aria-hidden="true">✳</span>
+          <p class="eyebrow"><span class="eyebrow-line"></span> EURE RUNDE, EURE REGELN</p>
+          <h2 id="setup-title">Der Abend<br><span>beginnt hier.</span></h2>
+          <p class="setup-description">Hier kommt später der Spielbereich hin. Die Spielregeln könnt ihr ganz nach eurem Geschmack ergänzen.</p>
+          <button class="button button--secondary" type="button" data-action="home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6m5 5-5-5 5-5"/></svg>
+            <span>Zurück zum Start</span>
+          </button>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        <span>GUTER ABEND. GUTE GESCHICHTEN.</span>
+        <span class="footer-spark" aria-hidden="true">✳</span>
+      </footer>
+    </main>
+  </body>
+</html>
