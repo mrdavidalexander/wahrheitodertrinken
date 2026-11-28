@@ -4,17 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#111014">
-    <meta name="description" content="Ein mobiles Wahrheitsspiel mit Fragen für jede Runde und Stimmung.">
-    <title>Wahrheit</title>
+    <meta name="description" content="Truth or Drink – das mobile Partyspiel mit ehrlichen Fragen für eure Runde.">
+    <meta name="application-name" content="Truth or Drink">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Truth or Drink">
+    <title>Truth or Drink</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
     <link rel="stylesheet" href="style.css">
     <script src="questions.js" defer></script>
     <script src="script.js" defer></script>
   </head>
   <body>
     <main class="app-shell">
-      <header class="topbar" aria-label="Wahrheit">
+      <header class="topbar" aria-label="Truth or Drink">
         <a class="brand" href="#" aria-label="Zur Startseite" data-action="home">
-          <span class="brand-mark" aria-hidden="true">W<span>·</span>T</span>
+          <span class="brand-mark" aria-hidden="true">T<span>·</span>D</span>
           <span class="brand-name">DER ABEND<br>GEHÖRT EUCH</span>
         </a>
         <span class="topbar-status"><span class="status-dot"></span> PARTY MODUS</span>
@@ -33,7 +40,7 @@
           </div>
           <div class="hero-copy">
             <p class="eyebrow"><span class="eyebrow-line"></span> DAS SPIEL FÜR EURE RUNDE</p>
-            <h1 id="game-title">Nur<br><span>Wahrheit</span><span class="title-period">.</span></h1>
+            <h1 id="game-title">TRUTH<br><span>OR DRINK</span></h1>
             <p class="intro">Ehrliche Antworten. Gute Geschichten.<br>Fragen für jede Runde und Stimmung.</p>
           </div>
         </div>
@@ -42,6 +49,10 @@
           <button class="button button--primary" type="button" data-action="start">
             <span>Spiel starten</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>
+          </button>
+          <button class="button button--secondary fullscreen-toggle" type="button" data-action="toggle-fullscreen" aria-pressed="false">
+            <span id="fullscreen-label">Vollbild aktivieren</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg>
           </button>
           <p class="footnote"><span aria-hidden="true">✦</span> Am besten zusammen, immer freiwillig.</p>
         </div>
@@ -174,5 +185,12 @@
         <span class="footer-spark" aria-hidden="true">✳</span>
       </footer>
     </main>
+    <div class="orientation-hint" id="orientation-hint" role="status" aria-live="polite" hidden>
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="22" y="12" width="20" height="38" rx="4"></rect>
+        <path d="M29 44h6M10 24a22 22 0 0 1 10-13M10 24l-1-8m1 8 8-2M54 40a22 22 0 0 1-10 13m10-13 1 8m-1-8-8 2"></path>
+      </svg>
+      <p>Bitte drehe dein Handy ins Hochformat</p>
+    </div>
   </body>
 </html>

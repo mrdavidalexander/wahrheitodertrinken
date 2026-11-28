@@ -1,6 +1,6 @@
-# Wahrheit
+# Truth or Drink
 
-Ein mobiles Wahrheitsspiel mit rein clientseitigem HTML, CSS und Vanilla JavaScript. Es werden keine externen Abhängigkeiten oder Server benötigt; das Projekt kann direkt über GitHub Pages gehostet werden.
+Truth or Drink ist ein mobiles Partyspiel mit rein clientseitigem HTML, CSS und Vanilla JavaScript. Es werden keine externen Abhängigkeiten benötigt; das Projekt kann direkt über GitHub Pages gehostet werden.
 
 ## Spielen
 

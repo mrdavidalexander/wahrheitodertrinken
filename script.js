@@ -15,6 +15,9 @@ const playerFields = document.querySelector("#player-fields");
 const setupForm = document.querySelector("#setup-form");
 const setupError = document.querySelector("#setup-error");
 const appNotice = document.querySelector("#app-notice");
+const fullscreenToggle = document.querySelector('[data-action="toggle-fullscreen"]');
+const fullscreenLabel = document.querySelector("#fullscreen-label");
+const orientationHint = document.querySelector("#orientation-hint");
 
 const defaultSettings = {
   playerCount: 4,
@@ -37,6 +40,7 @@ const legacyQuestionModeIds = {
 let settings = loadSettings();
 let game = loadGame();
 let playerNames = settings.players.slice();
+let portraitLockFailed = true;
 
 function getQuestionModeOptions() {
   const modes = window.GAME_QUESTION_MODES
@@ -82,6 +86,106 @@ function showScreen(name) {
 function showNotice(message) {
   appNotice.textContent = message;
   appNotice.hidden = false;
+}
+
+function updateOrientationHint() {
+  const isLandscape = typeof window.matchMedia === "function"
+    ? window.matchMedia("(orientation: landscape)").matches
+    : window.innerWidth > window.innerHeight;
+  const isSmallViewport = Math.min(window.innerWidth, window.innerHeight) <= 700;
+  orientationHint.hidden = !(portraitLockFailed && isLandscape && isSmallViewport);
+}
+
+function updateFullscreenToggle() {
+  const isFullscreen = Boolean(document.fullscreenElement);
+  fullscreenLabel.textContent = isFullscreen ? "Vollbild deaktivieren" : "Vollbild aktivieren";
+  fullscreenToggle.setAttribute("aria-label", fullscreenLabel.textContent);
+  fullscreenToggle.setAttribute("aria-pressed", String(isFullscreen));
+}
+
+async function lockPortrait() {
+  const orientation = window.screen && window.screen.orientation;
+  if (!orientation || typeof orientation.lock !== "function") {
+    portraitLockFailed = true;
+    updateOrientationHint();
+    return false;
+  }
+
+  try {
+    await orientation.lock("portrait");
+    portraitLockFailed = false;
+    updateOrientationHint();
+    return true;
+  } catch (error) {
+    console.warn("Das Hochformat konnte nicht gesperrt werden.", error);
+    portraitLockFailed = true;
+    updateOrientationHint();
+    return false;
+  }
+}
+
+async function enableFullscreen() {
+  if (document.fullscreenElement) {
+    await lockPortrait();
+    return;
+  }
+
+  if (typeof document.documentElement.requestFullscreen !== "function") {
+    showNotice("Vollbild wird von diesem Browser nicht unterstützt. Das Spiel läuft normal weiter.");
+    portraitLockFailed = true;
+    await lockPortrait();
+    return;
+  }
+
+  try {
+    await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+    updateFullscreenToggle();
+    await lockPortrait();
+  } catch (error) {
+    console.warn("Der Vollbildmodus konnte nicht aktiviert werden.", error);
+    showNotice("Vollbild konnte nicht aktiviert werden. Das Spiel läuft normal weiter.");
+    portraitLockFailed = true;
+    updateOrientationHint();
+    await lockPortrait();
+  }
+}
+
+async function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    await enableFullscreen();
+    return;
+  }
+
+  if (typeof document.exitFullscreen !== "function") {
+    showNotice("Vollbild kann in diesem Browser nicht beendet werden.");
+    return;
+  }
+
+  try {
+    await document.exitFullscreen();
+    updateFullscreenToggle();
+  } catch (error) {
+    console.warn("Der Vollbildmodus konnte nicht beendet werden.", error);
+    showNotice("Vollbild konnte nicht beendet werden. Das Spiel läuft normal weiter.");
+  }
+}
+
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) {
+    console.info("Offline-Nutzung wird von diesem Browser nicht unterstützt.");
+    return;
+  }
+
+  const isSecureContext = location.protocol === "https:" ||
+    location.hostname === "localhost" ||
+    location.hostname === "127.0.0.1";
+  if (!isSecureContext) return;
+
+  navigator.serviceWorker.register("./service-worker.js")
+    .catch((error) => {
+      console.error("Der Service Worker konnte nicht registriert werden.", error);
+      showNotice("Die Offline-Funktion konnte nicht aktiviert werden.");
+    });
 }
 
 function readStorage(key) {
@@ -498,6 +602,20 @@ playerCountSelect.addEventListener("change", () => {
   renderPlayerFields();
 });
 
+document.addEventListener("fullscreenchange", () => {
+  updateFullscreenToggle();
+  if (!document.fullscreenElement) portraitLockFailed = true;
+  updateOrientationHint();
+});
+
+window.addEventListener("resize", updateOrientationHint);
+window.addEventListener("orientationchange", updateOrientationHint);
+
+if (window.screen && window.screen.orientation &&
+    typeof window.screen.orientation.addEventListener === "function") {
+  window.screen.orientation.addEventListener("change", updateOrientationHint);
+}
+
 document.querySelectorAll("[data-mode-action]").forEach((control) => {
   control.addEventListener("click", () => {
     const shouldSelectAll = control.dataset.modeAction === "all";
@@ -530,7 +648,10 @@ document.querySelectorAll("[data-action]").forEach((control) => {
     const action = control.dataset.action;
 
     if (action === "start") {
+      void enableFullscreen();
       showScreen("setup");
+    } else if (action === "toggle-fullscreen") {
+      void toggleFullscreen();
     } else if (action === "home") {
       showScreen("home");
     } else if (action === "next-round") {
@@ -546,6 +667,9 @@ document.querySelectorAll("[data-action]").forEach((control) => {
 });
 
 initializeSetup();
+updateFullscreenToggle();
+updateOrientationHint();
+registerServiceWorker();
 if (game) {
   settings = {
     ...settings,
