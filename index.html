@@ -4,14 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#111014">
-    <meta name="description" content="Ein Partyspiel für gute Geschichten und lange Abende.">
-    <title>Wahrheit oder Trinken</title>
+    <meta name="description" content="Ein mobiles Wahrheitsspiel mit Fragen für jede Runde und Stimmung.">
+    <title>Wahrheit</title>
     <link rel="stylesheet" href="style.css">
+    <script src="questions.js" defer></script>
     <script src="script.js" defer></script>
   </head>
   <body>
     <main class="app-shell">
-      <header class="topbar" aria-label="Wahrheit oder Trinken">
+      <header class="topbar" aria-label="Wahrheit">
         <a class="brand" href="#" aria-label="Zur Startseite" data-action="home">
           <span class="brand-mark" aria-hidden="true">W<span>·</span>T</span>
           <span class="brand-name">DER ABEND<br>GEHÖRT EUCH</span>
@@ -32,8 +33,8 @@
           </div>
           <div class="hero-copy">
             <p class="eyebrow"><span class="eyebrow-line"></span> DAS SPIEL FÜR EURE RUNDE</p>
-            <h1 id="game-title">Wahrheit<br>oder <span>Trinken</span><span class="title-period">.</span></h1>
-            <p class="intro">Gute Fragen. Ehrliche Antworten.<br>Oder ihr wisst, was zu tun ist.</p>
+            <h1 id="game-title">Nur<br><span>Wahrheit</span><span class="title-period">.</span></h1>
+            <p class="intro">Ehrliche Antworten. Gute Geschichten.<br>Fragen für jede Runde und Stimmung.</p>
           </div>
         </div>
 
@@ -47,17 +48,126 @@
       </section>
 
       <section class="screen screen--secondary" id="setup-screen" aria-labelledby="setup-title" hidden>
-        <div class="setup-content">
-          <span class="setup-icon" aria-hidden="true">✳</span>
+        <div class="page-heading">
           <p class="eyebrow"><span class="eyebrow-line"></span> EURE RUNDE, EURE REGELN</p>
-          <h2 id="setup-title">Der Abend<br><span>beginnt hier.</span></h2>
-          <p class="setup-description">Hier kommt später der Spielbereich hin. Die Spielregeln könnt ihr ganz nach eurem Geschmack ergänzen.</p>
-          <button class="button button--secondary" type="button" data-action="home">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6m5 5-5-5 5-5"/></svg>
-            <span>Zurück zum Start</span>
+          <h2 id="setup-title">Wer spielt<br><span>mit?</span></h2>
+          <p class="setup-description">Richtet eure Runde ein. Namen und Einstellungen bleiben auf diesem Gerät gespeichert.</p>
+        </div>
+
+        <form id="setup-form" novalidate>
+          <section class="panel" aria-labelledby="players-title">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">01 / SPIELER</p>
+                <h3 id="players-title">Eure Gruppe</h3>
+              </div>
+              <label class="compact-field" for="player-count">
+                <span>Anzahl</span>
+                <select id="player-count" name="playerCount"></select>
+              </label>
+            </div>
+            <div id="player-fields" class="player-fields"></div>
+          </section>
+
+          <section class="panel" aria-labelledby="settings-title">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">02 / EINSTELLUNGEN</p>
+                <h3 id="settings-title">Euer Spiel</h3>
+              </div>
+            </div>
+            <div class="form-grid">
+              <label class="field" for="points-min">
+                <span>Strafpunkte ab</span>
+                <input id="points-min" name="pointsMin" type="number" min="0" max="99" inputmode="numeric" required>
+              </label>
+              <label class="field" for="points-max">
+                <span>Strafpunkte bis</span>
+                <input id="points-max" name="pointsMax" type="number" min="0" max="99" inputmode="numeric" required>
+              </label>
+              <fieldset class="field field--full mode-field">
+                <legend>Fragenkategorien</legend>
+                <p class="field-help">Wählt mehrere Kategorien für eure Rotation. „Gemischt“ nimmt alle Kategorien.</p>
+                <div id="question-mode-options" class="mode-options"></div>
+                <div class="mode-actions">
+                  <button class="mode-control" type="button" data-mode-action="all">Alle auswählen</button>
+                  <button class="mode-control" type="button" data-mode-action="reset">Zurücksetzen</button>
+                </div>
+              </fieldset>
+              <label class="field field--full" for="custom-questions">
+                <span>Eigene Fragen</span>
+                <textarea id="custom-questions" name="customQuestions" rows="4" placeholder="Was war dein schönster Urlaub? / Worüber kannst du immer lachen?"></textarea>
+                <small class="field-help">Fragen mit / trennen. Eigene Fragen werden zusätzlich zu eurer Auswahl gespielt.</small>
+              </label>
+            </div>
+          </section>
+
+          <p class="form-error" id="setup-error" role="alert" hidden></p>
+          <div class="setup-actions">
+            <button class="button button--secondary" type="button" data-action="home">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6m5 5-5-5 5-5"/></svg>
+              <span>Zurück</span>
+            </button>
+            <button class="button button--primary" type="submit">
+              <span>Runde starten</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="screen game-screen" id="game-screen" aria-labelledby="round-label" hidden>
+        <div class="game-topline">
+          <div>
+            <p class="section-kicker">EURE RUNDE</p>
+            <h2 id="round-label">Runde 1</h2>
+          </div>
+          <button class="icon-button" type="button" data-action="end" aria-label="Spiel beenden" title="Spiel beenden">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+
+        <div class="round-content" aria-live="polite">
+          <div class="round-player">
+            <p class="eyebrow"><span class="eyebrow-line"></span> DIESE RUNDE</p>
+            <p class="round-player-name" id="round-player"></p>
+          </div>
+
+          <article class="question-card" aria-labelledby="question-text">
+            <div class="question-card-top">
+              <span class="question-mode-label" id="question-mode-label"></span>
+            </div>
+            <p class="question-text" id="question-text"></p>
+            <div class="points-display">
+              <span class="points-number" id="points-value"></span>
+              <span class="points-caption">STRAFPUNKTE</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="game-actions">
+          <button class="button button--primary" type="button" data-action="next-round">
+            <span>Nächste Runde</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>
           </button>
         </div>
       </section>
+
+      <section class="screen screen--secondary" id="end-screen" aria-labelledby="end-title" hidden>
+        <div class="setup-content">
+          <span class="setup-icon" aria-hidden="true">✳</span>
+          <p class="eyebrow"><span class="eyebrow-line"></span> DAS WAR EURE RUNDE</p>
+          <h2 id="end-title">Schön,<br><span>dass ihr da wart.</span></h2>
+          <p class="setup-description">Eure Einstellungen bleiben gespeichert. Startet jederzeit eine neue Runde.</p>
+          <button class="button button--primary" type="button" data-action="new-game">
+            <span>Neues Spiel einrichten</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>
+          </button>
+          <button class="text-button" type="button" data-action="home">Zur Startseite</button>
+        </div>
+      </section>
+
+      <p class="app-notice" id="app-notice" role="status" hidden></p>
 
       <footer class="app-footer">
         <span>GUTER ABEND. GUTE GESCHICHTEN.</span>
