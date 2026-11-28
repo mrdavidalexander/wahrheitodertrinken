@@ -110,6 +110,18 @@ a:focus-visible {
     max(24px, env(safe-area-inset-left));
 }
 
+:fullscreen .app-shell {
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+@media (display-mode: fullscreen) {
+  .app-shell {
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+
 .topbar {
   z-index: 1;
   display: flex;

@@ -124,50 +124,17 @@ async function lockPortrait() {
   }
 }
 
-async function enableFullscreen() {
-  if (document.fullscreenElement) {
-    await lockPortrait();
-    return;
-  }
-
-  if (typeof document.documentElement.requestFullscreen !== "function") {
-    showNotice("Vollbild wird von diesem Browser nicht unterstützt. Das Spiel läuft normal weiter.");
-    portraitLockFailed = true;
-    await lockPortrait();
-    return;
-  }
-
-  try {
-    await document.documentElement.requestFullscreen({ navigationUI: "hide" });
-    updateFullscreenToggle();
-    await lockPortrait();
-  } catch (error) {
-    console.warn("Der Vollbildmodus konnte nicht aktiviert werden.", error);
-    showNotice("Vollbild konnte nicht aktiviert werden. Das Spiel läuft normal weiter.");
-    portraitLockFailed = true;
-    updateOrientationHint();
-    await lockPortrait();
-  }
+function handleFullscreenRequestError(error) {
+  console.warn("Der Vollbildmodus konnte nicht aktiviert werden.", error);
+  showNotice("Vollbild konnte nicht aktiviert werden. Das Spiel läuft normal weiter.");
+  portraitLockFailed = true;
+  updateOrientationHint();
+  void lockPortrait();
 }
 
-async function toggleFullscreen() {
-  if (!document.fullscreenElement) {
-    await enableFullscreen();
-    return;
-  }
-
-  if (typeof document.exitFullscreen !== "function") {
-    showNotice("Vollbild kann in diesem Browser nicht beendet werden.");
-    return;
-  }
-
-  try {
-    await document.exitFullscreen();
-    updateFullscreenToggle();
-  } catch (error) {
-    console.warn("Der Vollbildmodus konnte nicht beendet werden.", error);
-    showNotice("Vollbild konnte nicht beendet werden. Das Spiel läuft normal weiter.");
-  }
+function handleFullscreenExitError(error) {
+  console.warn("Der Vollbildmodus konnte nicht beendet werden.", error);
+  showNotice("Vollbild konnte nicht beendet werden. Das Spiel läuft normal weiter.");
 }
 
 function registerServiceWorker() {
@@ -648,10 +615,54 @@ document.querySelectorAll("[data-action]").forEach((control) => {
     const action = control.dataset.action;
 
     if (action === "start") {
-      void enableFullscreen();
+      if (document.fullscreenElement) {
+        void lockPortrait();
+      } else if (typeof document.documentElement.requestFullscreen === "function") {
+        try {
+          document.documentElement.requestFullscreen({ navigationUI: "hide" })
+            .then(() => {
+              updateFullscreenToggle();
+              void lockPortrait();
+            })
+            .catch(handleFullscreenRequestError);
+        } catch (error) {
+          handleFullscreenRequestError(error);
+        }
+      } else {
+        showNotice("Vollbild wird von diesem Browser nicht unterstützt. Das Spiel läuft normal weiter.");
+        portraitLockFailed = true;
+        void lockPortrait();
+      }
       showScreen("setup");
     } else if (action === "toggle-fullscreen") {
-      void toggleFullscreen();
+      if (document.fullscreenElement) {
+        if (typeof document.exitFullscreen === "function") {
+          try {
+            document.exitFullscreen()
+              .then(updateFullscreenToggle)
+              .catch(handleFullscreenExitError);
+          } catch (error) {
+            handleFullscreenExitError(error);
+          }
+        } else {
+          showNotice("Vollbild kann in diesem Browser nicht beendet werden.");
+        }
+      } else if (typeof document.documentElement.requestFullscreen === "function") {
+        try {
+          document.documentElement.requestFullscreen({ navigationUI: "hide" })
+            .then(() => {
+              updateFullscreenToggle();
+              void lockPortrait();
+            })
+            .catch(handleFullscreenRequestError);
+        } catch (error) {
+          handleFullscreenRequestError(error);
+        }
+      } else {
+        showNotice("Vollbild wird von diesem Browser nicht unterstützt. Das Spiel läuft normal weiter.");
+        portraitLockFailed = true;
+        void lockPortrait();
+      }
     } else if (action === "home") {
       showScreen("home");
     } else if (action === "next-round") {
