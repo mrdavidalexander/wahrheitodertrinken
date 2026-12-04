@@ -5,11 +5,10 @@
   "description": "A mobile truth or drink game for your party.",
   "start_url": "./",
   "scope": "./",
-  "display_override": ["fullscreen", "standalone"],
-  "display": "fullscreen",
-  "orientation": "portrait",
-  "theme_color": "#111014",
-  "background_color": "#111014",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#7B00FF",
+  "background_color": "#240D35",
   "icons": [
     {
       "src": "./icons/icon-192.png",
